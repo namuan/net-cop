@@ -1,0 +1,48 @@
+name: NetCop
+options:
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+targets:
+  NetCop:
+    type: tool
+    platform: macOS
+    sources:
+      - path: NetCop
+        includes:
+          - main.c
+    settings:
+      base:
+        PRODUCT_NAME: netcop
+        PRODUCT_BUNDLE_IDENTIFIER: local.netcop.cli
+        HEADER_SEARCH_PATHS: "$(SDKROOT)/usr/include/pcap"
+        OTHER_LDFLAGS: "-lpcap"
+  NetCopViewer:
+    type: application
+    platform: macOS
+    dependencies:
+      - target: NetCop
+        link: false
+        embed: false
+    postBuildScripts:
+      - name: Embed capture tool
+        inputFiles:
+          - $(BUILT_PRODUCTS_DIR)/netcop
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/netcop
+        script: |
+          set -eu
+          /usr/bin/ditto "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
+    sources:
+      - path: NetCop/NetCopApp.swift
+      - path: NetCop/TrafficFlow.swift
+      - path: NetCop/TrafficLogStore.swift
+      - path: NetCop/TrafficMonitorView.swift
+    settings:
+      base:
+        PRODUCT_NAME: NetCop
+        PRODUCT_BUNDLE_IDENTIFIER: local.netcop.viewer
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
